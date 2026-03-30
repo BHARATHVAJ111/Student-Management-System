@@ -11,10 +11,10 @@ class Student
 	private String Sname;
 	private String marks;
 	
-	public Student(int id, String sname, String marks) {
+	public Student(int id, String sname,String mark) {
 		this.id = id;
 		Sname = sname;
-		this.marks = marks;
+		this.marks = mark;
 	}
 	public int getId() {
 		return id;
@@ -49,16 +49,19 @@ class StudentData
 	String studentCount;
 	String studentid;
 	int id;
-	int count =0;
 	String studentname;
 	String studentmark;
-	Student[] students = new Student[1];
-	
+	Student[] students;
+	 
 	public void studentData(Scanner obj)
 	{
+		System.out.println("How many student you have?");
+		String c = obj.nextLine();
+		int count = Integer.parseInt(c);
+		students = new Student[count];
 		
 		
-		for(int i=0;i<students.length;i++)
+		for( int i=0;i<students.length;i++)
 		{
 			
 			while(true)
@@ -79,7 +82,22 @@ class StudentData
 		while(true)
 		{
 		System.out.println("Enter a Student Id");
-		 studentid = obj.nextLine();
+		studentid = obj.nextLine();
+		try
+		{
+		 id = Integer.parseInt(studentid);
+		}catch(NumberFormatException e)
+		{
+			System.out.println(e.getMessage());
+		}
+		
+		for(Student data :students)
+		{
+			if(data.getId() == id)
+			{
+				System.out.println("Duplicate Entry..id");
+			}
+		}
 		if(studentid.trim().isEmpty() || !studentid.matches("^[0-9]+$"))
 		{
 			System.out.println("Invalid id");
@@ -89,58 +107,76 @@ class StudentData
 		}
 		}
 		
-		try
+		
+		
+		
+		while(true)
 		{
-		 id = Integer.parseInt(studentid);
-		}catch(NumberFormatException e)
+			int Lcount =0;
+			int Dcount =0;
+			int Ecount =0;
+		System.out.println("Enter a five subject marks..");
+		 studentmark = obj.nextLine();
+		String mark[] = studentmark.split(",");
+		
+		if(mark.length!=5)
 		{
-			System.out.println(e.getMessage());
-		}
+			System.out.println("Must enter five subject marks....");
+			continue;
 		}
 		
-		while (true) {
-		    int errorCount = 0; 
-		    System.out.println("Enter five subject marks:");
-		    String input = obj.nextLine();
-		    String[] markarr = input.split(" ");
-
-		   
-		    if (markarr.length != 5) {
-		        System.out.println("Please enter exactly 5 marks.");
-		        continue;
-		    }
-
-		   
-		    for (String mark : markarr) {
-		   
-		        for (int k = 0; k < mark.length(); k++) {
-		            if (!Character.isDigit(mark.charAt(k))) {
-		                errorCount++;
-		                break; 
-		            }
-		        }
-		        
-		        
-		        if (errorCount == 0) {
-		            int val = Integer.parseInt(mark);
-		            if (val < 0 || val > 100) {
-		                System.out.println("❌ Mark " + val + " is invalid (Should be 0-100).");
-		                errorCount++;
-		            }
-		        }
-		    }
-
-		   
-		    if (errorCount != 0) {
-		        System.out.println("Total errors found: " + errorCount + ". Try again!");
-		        
-		    } else {
-		    	 Student students = new Student(id,studentname,studentmark);
-		        System.out.println("All marks are stored successfully..");
-		        break;
-		    }
-		    
-		   
+			for(String marks:mark)
+			{
+				if(marks.length() <=3)
+				{
+					Lcount ++;
+				}
+			}
+			
+			if(Lcount !=5)
+			{
+				System.out.println("Mark is invalid");
+				continue;
+			}
+			
+		
+			
+			
+			if(Lcount == 5)
+			{
+				for(int k=0;k<mark.length;k++)
+				{
+					for(int j=0;j<mark[k].length();j++)
+					{
+						
+						if(Character.isDigit(mark[k].charAt(j)))
+						{
+							Dcount ++;
+			
+						}else
+						{
+							Ecount ++;
+						}
+					}
+				}
+			}
+			
+			if(Ecount !=0)
+			{
+				System.out.println("Mark have letters please enter valid mark");
+				
+				
+			}else
+			{
+				System.out.println("Student mark Store Succesfully..!");
+				break;
+			}
+		
+		
+		
+		}
+		  students[i] = new Student(id,studentname,studentmark);
+		
 		}
 		
 		
@@ -148,7 +184,7 @@ class StudentData
 	
 	public void display()
 	{
-		
+		int nullCount=0;
 		for(Student values :students)
 		{
 			if(values != null)
@@ -156,13 +192,20 @@ class StudentData
 			System.out.println("Student Id is :" + values.getId());
 			System.out.println("Student Name is " + values.getSname());
 			System.out.println("Student Marks is " + values.getMarks());
+			}else
+			{
+			  nullCount ++;
 			}
 		}
+		if(nullCount !=0)
+		{
 		System.out.println("No Student Data Found..");
+		}
 	}
 	
 	public void search(Scanner obj)
 	{
+		int nullCount =0;
 		System.out.println("Enter a Student id");
 		String Sid = obj.nextLine();
 		int id = Integer.parseInt(Sid);
@@ -173,9 +216,15 @@ class StudentData
 				System.out.println("Student id is :" + values.getId());
 				System.out.println("Student Name is :" + values.getSname());
 				System.out.println("Student Marks is :" + values.getMarks());
+			}else
+			{
+				nullCount ++;
 			}
 		}
+		if(nullCount !=0)
+		{
 		System.out.println("No Student Data Found..");
+		}
 		
 	}
 	
@@ -184,6 +233,7 @@ class StudentData
 		System.out.println("Enter a Student id you want to edit");
 		String Sid  = obj.nextLine();
 		int id = Integer.parseInt(Sid);
+		int nullCount =0;
 		for(Student values:students)
 		{
 			if( values != null && values.getId() == id)
@@ -199,9 +249,15 @@ class StudentData
 				String marks = obj.nextLine();
 				values.setMarks(marks);
 			    System.out.println("Edit Success...");
+			}else
+			{
+				nullCount ++;
 			}
 		}  
+		if(nullCount !=0)
+		{
 		System.out.println("No Student data Found..");
+		}
 	}
 	
 }
